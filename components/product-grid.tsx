@@ -22,13 +22,43 @@ function formatPrice(price: number) {
 
 export function ProductGrid() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("https://xyra-backend-production.up.railway.app/products/")
-      .then((res) => res.json())
-      .then((data) => setProducts(data.products || data))
-      .catch((err) => console.error(err));
+    const loadProducts = async () => {
+      try {
+        const res = await fetch(
+          "https://xyra-backend-production.up.railway.app/products/"
+        );
+        const data = await res.json();
+        const list = Array.isArray(data)
+          ? data
+          : (data.products || data.items || []);
+        setProducts(list);
+        setError(null);
+      } catch (err) {
+        console.error(err);
+        setError("Failed to load products.");
+      }
+    };
+
+    try {
+      loadProducts();
+    } catch (err) {
+      console.error(err);
+      setError("Unexpected error while loading products.");
+    }
   }, []);
+
+  if (error) {
+    return (
+      <section className="py-16 md:py-24">
+        <div className="container mx-auto px-4 md:px-6">
+          <p className="text-center text-destructive">{error}</p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="py-16 md:py-24">
