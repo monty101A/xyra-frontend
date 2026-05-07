@@ -8,6 +8,7 @@ type Product = {
   id: string | number;
   name: string;
   price: number;
+  image_url?: string;
   affiliate_url_amazon: string;
   affiliate_url_flipkart: string;
 };
@@ -82,12 +83,11 @@ export function ProductGrid() {
               key={product.id ?? index}
               className="group relative rounded-2xl bg-card border border-border overflow-hidden hover:border-primary/50 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:-translate-y-1"
             >
-              {/* Product Image Placeholder */}
-              <div
-                className="w-full h-48 bg-gradient-to-br from-violet-500/30 to-purple-500/30 flex items-center justify-center"
-              >
-                <div className="w-24 h-24 rounded-2xl bg-white/10 backdrop-blur-sm" />
-              </div>
+              <img
+                src={product.image_url || "https://via.placeholder.com/300x300"}
+                alt={product.name}
+                className="w-full h-48 object-cover rounded-lg mb-3"
+              />
 
               {/* Content */}
               <div className="p-4 space-y-4">
