@@ -22,30 +22,12 @@ function formatPrice(price: number) {
 
 export function ProductGrid() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await fetch(
-          "https://xyra-backend-production.up.railway.app/products/"
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch products");
-        }
-
-        const data = await response.json();
-        setProducts(Array.isArray(data) ? data : []);
-      } catch {
-        setError("Could not load products right now.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
+    fetch("https://xyra-backend-production.up.railway.app/products/")
+      .then((res) => res.json())
+      .then((data) => setProducts(data.products || data))
+      .catch((err) => console.error(err));
   }, []);
 
   return (
@@ -60,15 +42,7 @@ export function ProductGrid() {
           </p>
         </div>
 
-        {loading && (
-          <p className="text-center text-muted-foreground">Loading products...</p>
-        )}
-
-        {error && !loading && (
-          <p className="text-center text-destructive">{error}</p>
-        )}
-
-        {!loading && !error && products.length === 0 && (
+        {products.length === 0 && (
           <p className="text-center text-muted-foreground">No products found.</p>
         )}
 
