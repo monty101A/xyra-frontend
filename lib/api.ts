@@ -3,7 +3,7 @@ import axios from "axios";
 export const TOKEN_STORAGE_KEY = "xyra_jwt_token";
 
 const api = axios.create({
-  baseURL: "http://localhost:8000",
+  baseURL: "https://xyra-backend-production.up.railway.app",
 });
 
 api.interceptors.request.use((config) => {
