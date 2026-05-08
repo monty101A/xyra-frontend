@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Coins } from "lucide-react";
+import { Search, Coins, ChevronDown } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,13 @@ type SignupFormState = AuthFormState & {
   name: string;
 };
 
+type StoredUser = {
+  name: string;
+  email: string;
+};
+
+const USER_STORAGE_KEY = "xyra_user";
+
 function extractToken(response: AuthResponse): string | null {
   return response.access_token ?? null;
 }
@@ -41,7 +48,9 @@ export function Header() {
   const [isSubmittingLogin, setIsSubmittingLogin] = useState(false);
   const [isSubmittingSignup, setIsSubmittingSignup] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [walletPoints, setWalletPoints] = useState<number | null>(null);
+  const [walletPoints, setWalletPoints] = useState(0);
+  const [currentUser, setCurrentUser] = useState<StoredUser | null>(null);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const [loginForm, setLoginForm] = useState<AuthFormState>({
     email: "",
@@ -58,28 +67,44 @@ export function Header() {
       const response = await getWalletBalance();
       setWalletPoints(response.balance);
     } catch {
-      setWalletPoints(null);
+      setWalletPoints(0);
     }
   };
 
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+    const storedUser = localStorage.getItem(USER_STORAGE_KEY);
+
+    if (storedUser) {
+      try {
+        setCurrentUser(JSON.parse(storedUser) as StoredUser);
+      } catch {
+        localStorage.removeItem(USER_STORAGE_KEY);
+      }
+    }
+
     if (!token) {
       return;
     }
     fetchWalletBalance();
   }, []);
 
-  const handleAuthSuccess = async (response: AuthResponse) => {
+  const handleAuthSuccess = async (
+    response: AuthResponse,
+    user: StoredUser
+  ) => {
     const token = extractToken(response);
     if (!token) {
       throw new Error("Token not found in response.");
     }
 
     localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+    setCurrentUser(user);
     setAuthError(null);
     setIsLoginOpen(false);
     setIsSignupOpen(false);
+    setIsProfileOpen(false);
     await fetchWalletBalance();
   };
 
@@ -92,9 +117,11 @@ export function Header() {
         email: loginForm.email,
         password: loginForm.password,
       };
-      console.log(payload);
       const response = await loginUser(payload);
-      await handleAuthSuccess(response);
+      await handleAuthSuccess(response, {
+        name: loginForm.email.split("@")[0] || "User",
+        email: loginForm.email,
+      });
       setLoginForm({ email: "", password: "" });
     } catch (error) {
       setAuthError(
@@ -115,9 +142,11 @@ export function Header() {
         email: signupForm.email,
         password: signupForm.password,
       };
-      console.log(payload);
       const response = await signupUser(payload);
-      await handleAuthSuccess(response);
+      await handleAuthSuccess(response, {
+        name: signupForm.name,
+        email: signupForm.email,
+      });
       setSignupForm({ name: "", email: "", password: "" });
     } catch (error) {
       setAuthError(
@@ -126,6 +155,15 @@ export function Header() {
     } finally {
       setIsSubmittingSignup(false);
     }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    localStorage.removeItem(USER_STORAGE_KEY);
+    setCurrentUser(null);
+    setWalletPoints(0);
+    setIsProfileOpen(false);
+    setAuthError(null);
   };
 
   return (
@@ -155,33 +193,73 @@ export function Header() {
           {/* Points Indicator */}
           <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary/80 border border-border text-sm">
             <Coins className="h-4 w-4 text-amber-400" />
-            <span className="font-medium">
-              {walletPoints !== null ? `${walletPoints} pts` : "120 pts"}
-            </span>
+            <span className="font-medium">{walletPoints} pts</span>
           </div>
 
-          {/* Auth Buttons */}
-          <Button
-            variant="ghost"
-            className="text-muted-foreground hover:text-foreground"
-            onClick={() => {
-              setAuthError(null);
-              setIsSignupOpen(false);
-              setIsLoginOpen(true);
-            }}
-          >
-            Login
-          </Button>
-          <Button
-            className="bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity rounded-full px-5"
-            onClick={() => {
-              setAuthError(null);
-              setIsLoginOpen(false);
-              setIsSignupOpen(true);
-            }}
-          >
-            Sign Up
-          </Button>
+          {currentUser ? (
+            <div className="relative">
+              <Button
+                variant="ghost"
+                className="flex items-center gap-2 rounded-full border border-border/60 bg-secondary/50 hover:bg-secondary/80"
+                onClick={() => setIsProfileOpen((prev) => !prev)}
+              >
+                <span className="max-w-[130px] truncate text-foreground">
+                  {currentUser.name || currentUser.email}
+                </span>
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </Button>
+              {isProfileOpen && (
+                <div className="absolute right-0 mt-2 w-64 rounded-xl border border-border/70 bg-card/95 backdrop-blur-md shadow-2xl shadow-primary/10 p-3 space-y-3">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Signed in as</p>
+                    <p className="text-sm font-medium text-foreground break-all">
+                      {currentUser.email}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg border border-border/60 bg-secondary/60 px-3 py-2">
+                    <span className="text-xs text-muted-foreground">
+                      Wallet points
+                    </span>
+                    <span className="text-sm font-semibold text-amber-400">
+                      {walletPoints}
+                    </span>
+                  </div>
+                  <Button
+                    variant="destructive"
+                    className="w-full"
+                    onClick={handleLogout}
+                  >
+                    Logout
+                  </Button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Auth Buttons */}
+              <Button
+                variant="ghost"
+                className="text-muted-foreground hover:text-foreground"
+                onClick={() => {
+                  setAuthError(null);
+                  setIsSignupOpen(false);
+                  setIsLoginOpen(true);
+                }}
+              >
+                Login
+              </Button>
+              <Button
+                className="bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity rounded-full px-5"
+                onClick={() => {
+                  setAuthError(null);
+                  setIsLoginOpen(false);
+                  setIsSignupOpen(true);
+                }}
+              >
+                Sign Up
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
