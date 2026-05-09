@@ -12,8 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useRouter } from "next/navigation";
 import {
-  fetchProductSearchResponse,
   getWalletBalance,
   loginUser,
   signupUser,
@@ -22,9 +22,6 @@ import {
   type LoginRequest,
   type SignupRequest,
 } from "@/lib/api";
-import type { Product } from "@/lib/product";
-import { parseProductListResponse } from "@/lib/parse-product-list";
-import { useProductSearch } from "@/contexts/product-search-context";
 
 type AuthFormState = {
   email: string;
@@ -47,7 +44,7 @@ function extractToken(response: AuthResponse): string | null {
 }
 
 export function Header() {
-  const { setSearchResults } = useProductSearch();
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isSignupOpen, setIsSignupOpen] = useState(false);
@@ -175,18 +172,10 @@ export function Header() {
   const submitProductSearch = () => {
     const trimmed = searchQuery.trim();
     if (!trimmed) {
-      setSearchResults(null);
+      router.push("/");
       return;
     }
-
-    fetchProductSearchResponse(trimmed)
-      .then((data) => {
-        const list = parseProductListResponse(data) as Product[];
-        setSearchResults(list);
-      })
-      .catch((err) => {
-        console.error(err);
-      });
+    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
   };
 
   return (

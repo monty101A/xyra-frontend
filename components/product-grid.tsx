@@ -5,20 +5,11 @@ import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Product } from "@/lib/product";
 import { parseProductListResponse } from "@/lib/parse-product-list";
-import { useProductSearch } from "@/contexts/product-search-context";
+import { formatProductPrice } from "@/lib/format-price";
 
 export type { Product } from "@/lib/product";
 
-function formatPrice(price: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(price);
-}
-
 export function ProductGrid() {
-  const { searchResults } = useProductSearch();
   const [catalogProducts, setCatalogProducts] = useState<Product[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +37,7 @@ export function ProductGrid() {
     }
   }, []);
 
-  const products = searchResults !== null ? searchResults : catalogProducts;
+  const products = catalogProducts;
 
   if (error) {
     return (
@@ -66,9 +57,7 @@ export function ProductGrid() {
             Today&apos;s Best Deals
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            {searchResults !== null
-              ? "Showing products that match your search."
-              : "Curated deals from top platforms with maximum savings"}
+            Curated deals from top platforms with maximum savings
           </p>
         </div>
 
@@ -94,7 +83,7 @@ export function ProductGrid() {
                 </h3>
 
                 <p className="text-2xl font-bold">
-                  {formatPrice(Number(product.price))}
+                  {formatProductPrice(Number(product.price))}
                 </p>
 
                 <div className="grid grid-cols-1 gap-2">
