@@ -3,15 +3,11 @@
 import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { Product } from "@/lib/product";
+import { parseProductListResponse } from "@/lib/parse-product-list";
+import { useProductSearch } from "@/contexts/product-search-context";
 
-type Product = {
-  id: string | number;
-  name: string;
-  price: number;
-  image_url?: string;
-  affiliate_url_amazon: string;
-  affiliate_url_flipkart: string;
-};
+export type { Product } from "@/lib/product";
 
 function formatPrice(price: number) {
   return new Intl.NumberFormat("en-IN", {
@@ -22,7 +18,8 @@ function formatPrice(price: number) {
 }
 
 export function ProductGrid() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const { searchResults } = useProductSearch();
+  const [catalogProducts, setCatalogProducts] = useState<Product[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -32,10 +29,8 @@ export function ProductGrid() {
           "https://xyra-backend-production.up.railway.app/products/"
         );
         const data = await res.json();
-        const list = Array.isArray(data)
-          ? data
-          : (data.products || data.items || []);
-        setProducts(list);
+        const list = parseProductListResponse(data);
+        setCatalogProducts(list as Product[]);
         setError(null);
       } catch (err) {
         console.error(err);
@@ -50,6 +45,8 @@ export function ProductGrid() {
       setError("Unexpected error while loading products.");
     }
   }, []);
+
+  const products = searchResults !== null ? searchResults : catalogProducts;
 
   if (error) {
     return (
@@ -69,7 +66,9 @@ export function ProductGrid() {
             Today&apos;s Best Deals
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Curated deals from top platforms with maximum savings
+            {searchResults !== null
+              ? "Showing products that match your search."
+              : "Curated deals from top platforms with maximum savings"}
           </p>
         </div>
 
@@ -89,19 +88,15 @@ export function ProductGrid() {
                 className="w-full h-48 object-cover rounded-lg mb-3"
               />
 
-              {/* Content */}
               <div className="p-4 space-y-4">
-                {/* Product Name */}
                 <h3 className="font-medium text-sm leading-tight line-clamp-2 min-h-[2.5rem]">
                   {product.name}
                 </h3>
 
-                {/* Price */}
                 <p className="text-2xl font-bold">
                   {formatPrice(Number(product.price))}
                 </p>
 
-                {/* CTA Buttons */}
                 <div className="grid grid-cols-1 gap-2">
                   <Button asChild className="w-full rounded-xl">
                     <a

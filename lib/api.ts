@@ -59,4 +59,11 @@ export async function getWalletBalance(): Promise<WalletBalanceResponse> {
   return data;
 }
 
+export async function fetchProductSearchResponse(q: string): Promise<unknown> {
+  const { data } = await api.get<unknown>("/products/search", {
+    params: { q: q.trim() },
+  });
+  return data;
+}
+
 export default api;

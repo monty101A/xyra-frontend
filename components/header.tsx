@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  fetchProductSearchResponse,
   getWalletBalance,
   loginUser,
   signupUser,
@@ -21,6 +22,9 @@ import {
   type LoginRequest,
   type SignupRequest,
 } from "@/lib/api";
+import type { Product } from "@/lib/product";
+import { parseProductListResponse } from "@/lib/parse-product-list";
+import { useProductSearch } from "@/contexts/product-search-context";
 
 type AuthFormState = {
   email: string;
@@ -43,6 +47,8 @@ function extractToken(response: AuthResponse): string | null {
 }
 
 export function Header() {
+  const { setSearchResults } = useProductSearch();
+  const [searchQuery, setSearchQuery] = useState("");
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isSignupOpen, setIsSignupOpen] = useState(false);
   const [isSubmittingLogin, setIsSubmittingLogin] = useState(false);
@@ -166,6 +172,23 @@ export function Header() {
     setAuthError(null);
   };
 
+  const submitProductSearch = () => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setSearchResults(null);
+      return;
+    }
+
+    fetchProductSearchResponse(trimmed)
+      .then((data) => {
+        const list = parseProductListResponse(data) as Product[];
+        setSearchResults(list);
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
@@ -178,14 +201,28 @@ export function Header() {
 
         {/* Search Bar */}
         <div className="hidden md:flex flex-1 max-w-xl mx-8">
-          <div className="relative w-full">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <form
+            className="relative w-full"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submitProductSearch();
+            }}
+          >
+            <button
+              type="submit"
+              aria-label="Search"
+              className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted-foreground hover:bg-secondary/90 hover:text-foreground transition-colors"
+            >
+              <Search className="h-4 w-4 shrink-0" />
+            </button>
             <input
-              type="text"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search for best deals..."
               className="w-full h-11 rounded-full bg-secondary border border-border pl-11 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
             />
-          </div>
+          </form>
         </div>
 
         {/* Right Side */}
@@ -265,14 +302,28 @@ export function Header() {
 
       {/* Mobile Search */}
       <div className="md:hidden px-4 pb-3">
-        <div className="relative w-full">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <form
+          className="relative w-full"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitProductSearch();
+          }}
+        >
+          <button
+            type="submit"
+            aria-label="Search"
+            className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted-foreground hover:bg-secondary/90 hover:text-foreground transition-colors"
+          >
+            <Search className="h-4 w-4 shrink-0" />
+          </button>
           <input
-            type="text"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search for best deals..."
             className="w-full h-10 rounded-full bg-secondary border border-border pl-11 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
           />
-        </div>
+        </form>
       </div>
 
       <Dialog open={isLoginOpen} onOpenChange={setIsLoginOpen}>
