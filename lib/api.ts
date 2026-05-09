@@ -35,12 +35,9 @@ export type WalletBalanceResponse = {
 };
 
 export async function loginUser(payload: LoginRequest): Promise<AuthResponse> {
-  const formData = new URLSearchParams();
-  formData.append("username", payload.email);
-  formData.append("password", payload.password);
-
-  const { data } = await api.post<AuthResponse>("/auth/login", formData, {
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  const { data } = await api.post<AuthResponse>("/auth/login", {
+    email: payload.email,
+    password: payload.password,
   });
   return data;
 }
