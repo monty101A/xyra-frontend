@@ -5,7 +5,10 @@ const nextConfig = {
   },
   images: {
     unoptimized: true,
-    domains: ["via.placeholder.com"],
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "via.placeholder.com" },
+    ],
   },
 }
 

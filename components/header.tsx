@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Search, Coins, ChevronDown } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,12 @@ import {
   type LoginRequest,
   type SignupRequest,
 } from "@/lib/api";
+import {
+  clearAuth,
+  getStoredUser,
+  USER_STORAGE_KEY,
+  type StoredUser,
+} from "@/lib/auth";
 
 type AuthFormState = {
   email: string;
@@ -31,13 +38,6 @@ type AuthFormState = {
 type SignupFormState = AuthFormState & {
   name: string;
 };
-
-type StoredUser = {
-  name: string;
-  email: string;
-};
-
-const USER_STORAGE_KEY = "xyra_user";
 
 function extractToken(response: AuthResponse): string | null {
   return response.access_token ?? null;
@@ -77,20 +77,18 @@ export function Header() {
 
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_STORAGE_KEY);
-    const storedUser = localStorage.getItem(USER_STORAGE_KEY);
-
-    if (storedUser) {
-      try {
-        setCurrentUser(JSON.parse(storedUser) as StoredUser);
-      } catch {
-        localStorage.removeItem(USER_STORAGE_KEY);
-      }
-    }
+    setCurrentUser(getStoredUser());
 
     if (!token) {
       return;
     }
     fetchWalletBalance();
+
+    const onWalletUpdated = () => {
+      fetchWalletBalance();
+    };
+    window.addEventListener("xyra_wallet_updated", onWalletUpdated);
+    return () => window.removeEventListener("xyra_wallet_updated", onWalletUpdated);
   }, []);
 
   useEffect(() => {
@@ -170,8 +168,7 @@ export function Header() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
-    localStorage.removeItem(USER_STORAGE_KEY);
+    clearAuth();
     setCurrentUser(null);
     setWalletPoints(0);
     setIsProfileOpen(false);
@@ -259,6 +256,14 @@ export function Header() {
                       {walletPoints}
                     </span>
                   </div>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    asChild
+                    onClick={() => setIsProfileOpen(false)}
+                  >
+                    <Link href="/profile">My Profile</Link>
+                  </Button>
                   <Button
                     variant="destructive"
                     className="w-full"

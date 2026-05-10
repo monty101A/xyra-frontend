@@ -3,10 +3,9 @@
 import { Twitter, Instagram, Youtube, Github } from "lucide-react";
 
 const links = [
-  { label: "About", href: "#" },
-  { label: "Contact", href: "#" },
-  { label: "Privacy", href: "#" },
-  { label: "Terms", href: "#" },
+  { label: "About", href: "/about" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Contact", href: "mailto:hello@xyra.in" },
 ];
 
 const socials = [

@@ -34,6 +34,30 @@ export type WalletBalanceResponse = {
   balance: number;
 };
 
+export type WalletEarnRequest = {
+  order_amount: number;
+  platform: "amazon" | "flipkart";
+};
+
+export type WalletEarnResponse = {
+  points_earned?: number;
+  earned_points?: number;
+  points?: number;
+  balance?: number;
+  new_balance?: number;
+};
+
+export type WalletTransaction = {
+  id?: string | number;
+  created_at?: string;
+  platform?: string;
+  order_amount?: number;
+  points?: number;
+  description?: string;
+};
+
+export type WalletTransactionsResponse = WalletTransaction[];
+
 export async function loginUser(payload: LoginRequest): Promise<AuthResponse> {
   const { data } = await api.post<AuthResponse>("/auth/login", {
     email: payload.email,
@@ -56,6 +80,20 @@ export async function signupUser(payload: SignupRequest): Promise<AuthResponse> 
 
 export async function getWalletBalance(): Promise<WalletBalanceResponse> {
   const { data } = await api.get<WalletBalanceResponse>("/wallet/balance");
+  return data;
+}
+
+export async function earnWalletPoints(
+  payload: WalletEarnRequest
+): Promise<WalletEarnResponse> {
+  const { data } = await api.post<WalletEarnResponse>("/wallet/earn", payload);
+  return data;
+}
+
+export async function getWalletTransactions(): Promise<WalletTransactionsResponse> {
+  const { data } = await api.get<WalletTransactionsResponse>(
+    "/wallet/transactions"
+  );
   return data;
 }
 
