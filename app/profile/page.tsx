@@ -30,7 +30,11 @@ export default function ProfilePage() {
       ]);
 
       if (bal.status === "fulfilled") {
-        setBalance(bal.value.balance);
+        const raw = bal.value as unknown as Record<string, unknown>;
+        const nextBalance = Number(
+          raw.balance ?? raw.points ?? raw.wallet_points ?? raw.total ?? 0
+        );
+        setBalance(Number.isFinite(nextBalance) ? nextBalance : 0);
       } else {
         setBalance(null);
       }
@@ -191,4 +195,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-

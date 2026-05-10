@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -116,11 +117,8 @@ export function ProductGrid() {
         order_amount: Number(product.price),
         platform,
       });
-      const earned = extractEarnedPoints(result);
       toast({
-        title: "Points earned",
-        description:
-          earned === null ? "You earned points!" : `You earned ${earned} points!`,
+        title: "Points earned!",
       });
       window.dispatchEvent(new Event("xyra_wallet_updated"));
     } catch (err) {
@@ -196,10 +194,13 @@ export function ProductGrid() {
                   key={product.id ?? index}
                   className="group relative rounded-2xl bg-card border border-border overflow-hidden hover:border-primary/50 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:-translate-y-1"
                 >
-                  <img
+                  <Image
                     src={product.image_url || "https://via.placeholder.com/300x300"}
                     alt={product.name}
-                    className="w-full h-48 object-cover rounded-lg mb-3"
+                    width={300}
+                    height={200}
+                    style={{ objectFit: "cover" }}
+                    className="w-full h-48 rounded-lg mb-3"
                   />
 
                   <div className="p-4 space-y-4">

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { ExternalLink } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -98,11 +99,8 @@ export function SearchResults({ query }: SearchResultsProps) {
         order_amount: Number(product.price),
         platform,
       });
-      const earned = extractEarnedPoints(result);
       toast({
-        title: "Points earned",
-        description:
-          earned === null ? "You earned points!" : `You earned ${earned} points!`,
+        title: "Points earned!",
       });
       window.dispatchEvent(new Event("xyra_wallet_updated"));
     } catch (err) {
@@ -172,10 +170,13 @@ export function SearchResults({ query }: SearchResultsProps) {
               className="group relative rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/50 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:-translate-y-1"
             >
               <div className="relative">
-                <img
+                <Image
                   src={product.image_url || "https://via.placeholder.com/300x300"}
                   alt={product.name}
-                  className="h-48 w-full object-cover"
+                  width={300}
+                  height={200}
+                  style={{ objectFit: "cover" }}
+                  className="h-48 w-full"
                 />
                 {hasTwoPlatforms && (
                   <span className="absolute left-3 top-3 rounded-full border border-primary/30 bg-primary/20 px-3 py-1 text-xs font-medium text-foreground backdrop-blur">
@@ -218,4 +219,3 @@ export function SearchResults({ query }: SearchResultsProps) {
     </div>
   );
 }
-
