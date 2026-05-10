@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   getWalletBalance,
   loginUser,
@@ -45,6 +45,7 @@ function extractToken(response: AuthResponse): string | null {
 
 export function Header() {
   const router = useRouter();
+  const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isSignupOpen, setIsSignupOpen] = useState(false);
@@ -91,6 +92,14 @@ export function Header() {
     }
     fetchWalletBalance();
   }, []);
+
+  useEffect(() => {
+    if (pathname !== "/search" || typeof window === "undefined") {
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    setSearchQuery(params.get("q") ?? "");
+  }, [pathname]);
 
   const handleAuthSuccess = async (
     response: AuthResponse,
